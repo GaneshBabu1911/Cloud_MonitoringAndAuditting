@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS CloudTrail Auditor Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Custom Favicon (Emoji placeholder) -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☁️</text></svg>">
+</head>
+
+<body>
+    <!-- Login View -->
+    <div id="login-view" style="display: none;">
+        <div class="login-box">
+            <div class="login-header" style="position: relative;">
+                <button id="close-login-btn" class="btn btn-icon"
+                    style="position: absolute; top: -2rem; right: -2rem; border: none; font-size: 1.5rem; background: transparent; cursor: pointer;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+                <div class="login-logo">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L2 7l10 5 10-5-10-5Z" />
+                        <path d="M2 17l10 5 10-5" />
+                        <path d="M2 12l10 5 10-5" />
+                    </svg>
+                </div>
+                <h2>Welcome Back</h2>
+                <p>Sign in to Cloud Auditor</p>
+            </div>
+            <div class="login-form">
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="login-user" placeholder="Enter username " autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="login-pass" placeholder="Enter password ">
+                </div>
+                <div class="login-error" id="login-error">Invalid credentials</div>
+                <button class="btn btn-primary login-btn" id="login-btn">Sign In</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="layout" id="main-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L2 7l10 5 10-5-10-5Z" />
+                        <path d="M2 17l10 5 10-5" />
+                        <path d="M2 12l10 5 10-5" />
+                    </svg>
+                </div>
+                <span>Cloud<span class="text-highlight">Auditor</span></span>
+            </div>
+
+            <nav class="nav">
+                <div class="nav-section-title">MAIN</div>
+                <a href="#" class="nav-item active" data-target="dashboard">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                        <polyline points="9 22 9 12 15 12 15 22" />
+                    </svg>
+                    Dashboard
+                </a>
+                <a href="#" class="nav-item" data-target="history">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    Event History
+                </a>
+                <a href="#" class="nav-item" data-target="alerts">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                    Insights & Alerts
+                    <span class="badge" id="alertsBadge">3</span>
+                </a>
+
+                <div class="nav-section-title mt-4">MANAGEMENT</div>
+                <a href="#" class="nav-item" data-target="iam">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    IAM Activity
+                </a>
+                <a href="#" class="nav-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path
+                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                        </path>
+                    </svg>
+                    Settings
+                </a>
+            </nav>
+
+            <div class="user-profile" id="security-admin-btn" style="cursor: pointer;">
+                <img src="https://ui-avatars.com/api/?name=Security+Admin&background=8b5cf6&color=fff&size=40&rounded=true"
+                    alt="Profile">
+                <div class="user-info">
+                    <span class="user-name">Security Admin</span>
+                    <span class="user-role">us-east-1</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Topbar -->
+            <header class="topbar glass">
+                <div class="topbar-search">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input type="text" placeholder="Search across all modules...">
+                    <div class="shortcut-key">⌘K</div>
+                </div>
+
+                <div class="topbar-actions">
+                    <div class="region-selector">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                            <path
+                                d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
+                            </path>
+                        </svg>
+                        <span>Global</span>
+                    </div>
+
+                    <button class="btn btn-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                    </button>
+                    <div class="status-indicator" title="Connected to CloudTrail Data Stream">
+                        <div class="status-dot pulsing"></div>
+                        Live
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <div id="view-dashboard" class="view-section active">
+                <div class="header-section">
+                    <div>
+                        <h1>Cloud Activity Monitor</h1>
+                        <p>Real-time analytics and auditing of AWS infrastructure.</p>
+                    </div>
+                    <div class="time-range-selector">
+                        <button class="btn btn-outline active">1h</button>
+                        <button class="btn btn-outline">24h</button>
+                        <button class="btn btn-outline">7d</button>
+                    </div>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card glass hover-effect">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Total API Events</span>
+                            <div class="kpi-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2">
+                                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                                </svg></div>
+                        </div>
+                        <div class="kpi-value" id="kpi-total">0</div>
+                        <div class="kpi-trend positive"><span>+12.5% vs previous</span></div>
+                    </div>
+                    <div class="kpi-card glass hover-effect">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Access Denied (4xx)</span>
+                            <div class="kpi-icon red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                </svg></div>
+                        </div>
+                        <div class="kpi-value text-red" id="kpi-denied">0</div>
+                        <div class="kpi-trend negative"><span>+4.2% spikes detected</span></div>
+                    </div>
+                    <div class="kpi-card glass hover-effect">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Sensitive Operations</span>
+                            <div class="kpi-icon purple"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                </svg></div>
+                        </div>
+                        <div class="kpi-value text-purple" id="kpi-sensitive">0</div>
+                        <div class="kpi-trend neutral"><span>Requires review</span></div>
+                    </div>
+                    <div class="kpi-card glass hover-effect">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Unique IAM Users</span>
+                            <div class="kpi-icon cyan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                </svg></div>
+                        </div>
+                        <div class="kpi-value" id="kpi-users">0</div>
+                        <div class="kpi-trend positive"><span>Normal usage pattern</span></div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-section">
+                    <div class="chart-container glass hover-effect-lg">
+                        <div class="chart-header">
+                            <div class="chart-title">
+                                <h2>API Request Activity</h2>
+                                <p class="text-secondary">Requests grouped by top AWS services.</p>
+                            </div>
+                        </div>
+                        <div class="canvas-wrapper">
+                            <canvas id="activityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table Section (small preview) -->
+                <div class="table-section glass hover-effect-lg">
+                    <div class="table-header">
+                        <div class="table-title">
+                            <h2>Recent CloudTrail Logs</h2>
+                            <p class="text-secondary">Live stream preview (top 5).</p>
+                        </div>
+                        <div class="table-actions">
+                            <button class="btn btn-outline goto-history-btn">View All</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Event Time</th>
+                                    <th>Service</th>
+                                    <th>Event Name</th>
+                                    <th>User Identity</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboardEventsTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div> <!-- End Dashboard View -->
+
+            <!-- Event History View -->
+            <div id="view-history" class="view-section">
+                <div class="header-section">
+                    <div>
+                        <h1>Event History</h1>
+                        <p>Investigate, filter, and audit detailed CloudTrail records.</p>
+                    </div>
+                    <button class="btn btn-primary" id="exportHistoryBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Export CSV
+                    </button>
+                </div>
+
+                <div class="filter-bar glass">
+                    <div class="filter-group">
+                        <label>Service</label>
+                        <select id="filterService" class="select-box filter-control">
+                            <option value="All">All Services</option>
+                            <option value="EC2">EC2</option>
+                            <option value="S3">S3</option>
+                            <option value="IAM">IAM</option>
+                            <option value="Lambda">Lambda</option>
+                            <option value="CloudTrail">CloudTrail</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Status</label>
+                        <select id="filterStatus" class="select-box filter-control">
+                            <option value="All">All Statuses</option>
+                            <option value="Success">Success</option>
+                            <option value="AccessDenied">AccessDenied</option>
+                        </select>
+                    </div>
+                    <div class="filter-group" style="flex: 1;">
+                        <label>Search Identity / IP</label>
+                        <div class="search-input-wrapper">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <input type="text" id="filterSearch" placeholder="E.g., root, 192.168.1.1..."
+                                class="filter-control">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-section glass history-table-container">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Event ID</th>
+                                    <th>Event Time</th>
+                                    <th>Service</th>
+                                    <th>Event Name</th>
+                                    <th>User Identity</th>
+                                    <th>Source IP</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyEventsTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <button class="btn btn-outline" disabled>Previous</button>
+                        <span class="text-secondary">Page 1 of 5</span>
+                        <button class="btn btn-outline">Next</button>
+                    </div>
+                </div>
+            </div> <!-- End History View -->
+
+            <!-- Insights & Alerts View -->
+            <div id="view-alerts" class="view-section">
+                <div class="header-section">
+                    <div>
+                        <h1>Insights & Alerts</h1>
+                        <p>Identify anomalies, security threats, and unusual usage patterns.</p>
+                    </div>
+                </div>
+
+                <div class="alerts-layout">
+                    <!-- Left Column: Insights -->
+                    <div class="insights-column">
+                        <div class="insight-card glass hover-effect">
+                            <div class="insight-header">
+                                <h3>Most Active User</h3>
+                                <div class="kpi-icon purple"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                    </svg></div>
+                            </div>
+                            <div class="insight-content" id="insight-top-user">
+                                <span class="mono-text">root</span>
+                                <span class="text-secondary">422 API Calls</span>
+                            </div>
+                        </div>
+
+                        <div class="insight-card glass hover-effect">
+                            <div class="insight-header">
+                                <h3>Top Error Service</h3>
+                                <div class="kpi-icon red"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2">
+                                        <path
+                                            d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
+                                        </path>
+                                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                    </svg></div>
+                            </div>
+                            <div class="insight-content" id="insight-error-service">
+                                <span class="service-tag">IAM</span>
+                                <span class="text-secondary text-red">45 AccessDenied</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Alert Feed -->
+                    <div class="alerts-feed glass hover-effect-lg">
+                        <div class="feed-header">
+                            <h2>Security Alerts</h2>
+                            <span class="badge" id="alertCountBadge">0</span>
+                        </div>
+                        <div class="feed-list" id="alertsFeedBody">
+                            <!-- Populated dynamically -->
+                            <div class="alert-item empty-state">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)"
+                                    stroke-width="2">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                </svg>
+                                <span>No active alerts detected.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- End Alerts View -->
+
+            <!-- IAM Activity View -->
+            <div id="view-iam" class="view-section">
+                <div class="header-section">
+                    <div>
+                        <h1>IAM Activity</h1>
+                        <p>Monitor identity and access management events and privilege escalations.</p>
+                    </div>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card glass hover-effect">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Total IAM Events (24h)</span>
+                            <div class="kpi-icon purple"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                </svg></div>
+                        </div>
+                        <div class="kpi-value" id="kpi-iam-total">0</div>
+                    </div>
+                    <div class="kpi-card glass hover-effect">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Failed Auth / Assumes</span>
+                            <div class="kpi-icon red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                </svg></div>
+                        </div>
+                        <div class="kpi-value text-red" id="kpi-iam-failed">0</div>
+                    </div>
+                    <div class="kpi-card glass hover-effect">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Privilege Escalations</span>
+                            <div class="kpi-icon cyan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                </svg></div>
+                        </div>
+                        <div class="kpi-value" id="kpi-iam-priv">0</div>
+                    </div>
+                </div>
+
+                <div class="table-section glass">
+                    <div class="table-header">
+                        <div class="table-title">
+                            <h2>Recent IAM Operations</h2>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Event Time</th>
+                                    <th>Event Name</th>
+                                    <th>User Identity</th>
+                                    <th>Source IP</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="iamEventsTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div> <!-- End IAM Activity View -->
+
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>
